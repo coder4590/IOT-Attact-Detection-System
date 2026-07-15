@@ -19,6 +19,8 @@ from Data_cleaning import data_cleaning, feature_engineering
 import mlflow
 import mlflow.sklearn
 import os
+from skl2onnx import convert_sklearn
+from skl2onnx.common.data_types import FloatTensorType
 
 def split_preprocess():
     # Load dataset locally from your workspace folder layout
@@ -109,6 +111,22 @@ def split_preprocess():
     print("\nCONFUSION MATRIX:")
     print(cm)
 
+    pipeline = search.best_estimator_
+    
+    # Fix categorical types
+    for col in x_train.select_dtypes(include=['object']).columns:
+        x_train[col] = x_train[col].astype(str)
+    
+    initial_type = [(col, FloatTensorType([None, 1])) for col in x_train.columns]
+    onnx_model = convert_sklearn(pipeline, initial_types=initial_type, target_opset=14)
+    
+    os.makedirs("models/random_forest/1", exist_ok=True)
+    with open("models/random_forest/1/model.onnx", "wb") as f:
+        f.write(onnx_model.SerializeToString())
+    
+    print("✅ Random Forest saved to models/random_forest/1/model.onnx")
+
+    return f1_macro
 
 if __name__ == "__main__":
     # Ensure local path references remain intact during execution loop calls
