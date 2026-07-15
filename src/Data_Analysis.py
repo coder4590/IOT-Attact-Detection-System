@@ -11,11 +11,9 @@ from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor, Rand
 from sklearn.preprocessing import StandardScaler , LabelEncoder, OneHotEncoder
 from sklearn.model_selection import train_test_split,KFold, cross_val_score, RandomizedSearchCV,TimeSeriesSplit
 from scipy.stats import randint, uniform 
-import xgboost as xgb
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
-from lightgbm import LGBMClassifier
 import ssl
 import os
 os.makedirs('photos_model_1', exist_ok=True)

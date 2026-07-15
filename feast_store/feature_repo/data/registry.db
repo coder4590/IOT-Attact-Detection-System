@@ -1,1 +1,107 @@
-1"$2306950e-9103-4e40-adb0-b9aabaa177eb*—ßßÒ¸øÒÃ
+
+I
++
+__dummy"
+__dummy_idJiot_attack_detection
+‘âßÒ¨ç‚O‘âßÒ¨ç‚O
+f
+H
+flow_idUnique network flow identifier"flow_idJiot_attack_detection
+‘âßÒøê†O‘âßÒøê†O1"$e2060ffa-ee60-4c16-918b-c6cc8fde061e*ÁößÒÈ”ô2ã
+
+iot_attack_featuresiot_attack_detectionflow_id"
+flow_duration"
+fwd_pkts_per_sec"
+flow_pkts_per_sec"
+fwd_header_size_max"
+bwd_header_size_max"
+flow_FIN_flag_count"
+flow_SYN_flag_count"
+flow_RST_flag_count"
+fwd_URG_flag_count"
+fwd_pkts_payload.min"
+fwd_pkts_payload.avg"
+fwd_pkts_payload.std"
+bwd_pkts_payload.avg"
+fwd_iat.min"
+fwd_iat.avg"
+fwd_iat.std"
+bwd_iat.max"
+bwd_iat.avg"
+bwd_iat.std"
+payload_bytes_per_second"
+fwd_subflow_bytes"
+
+active.avg"
+
+active.std"
+idle.avg"
+idle.std"
+fwd_init_window_size"
+bwd_init_window_size"
+fwd_last_window_size"
+Log_Flow_Duration"
+packet_rate_ratio"
+estimated_total_packets2€ç„:›event_timestampZdata/RT_IOT2022.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢data/RT_IOT2022.parquet’«ößÒĞ™ÿ—"«ößÒĞ™ÿ—@b
+flow_id’latest@
+‘âßÒøÛ‹OÁößÒ˜¬
+€Â¯ğÿØÛÙ
+€Â¯ğÿØÛÙ0R®
+«
+,feast.infra.online_stores.sqlite.SqliteTable"{
+O/Users/apple/Documents/Ml + MLOps/feast_store/feature_repo/data/online_store.db(iot_attack_detection_iot_attack_featuresb±event_timestampZdata/RT_IOT2022.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢data/RT_IOT2022.parquetªiot_attack_detection’‘âßÒàŞøG" ãßÒ€øÔ¡Š4
+
+iot_attack_detection
+‘âßÒè“H‘âßÒè“H’§
+ï
+iot_attack_featuresiot_attack_detection"feature_view*€
+á
+iot_attack_featuresiot_attack_detectionflow_id"
+flow_duration"
+fwd_pkts_tot"
+bwd_pkts_tot"
+fwd_pkts_per_sec"
+down_up_ratio"	
+proto"
+service2€ç„:“	timestampZdata/RT_IOT2022.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢data/RT_IOT2022.parquet’‘âßÒàŞøG"‘âßÒ¨üûN@b
+flow_id’latest
+‘âßÒøÛ‹O‘âßÒøÛ‹O2‘âßÒğœOB$85c3f728-04ae-4a1d-90e0-5ead3a9985ac
+²
+iot_attack_featuresiot_attack_detection"feature_view*À
+
+iot_attack_featuresiot_attack_detectionflow_id"
+flow_duration"
+fwd_pkts_per_sec"
+flow_pkts_per_sec"
+fwd_header_size_max"
+bwd_header_size_max"
+flow_FIN_flag_count"
+flow_SYN_flag_count"
+flow_RST_flag_count"
+fwd_URG_flag_count"
+fwd_pkts_payload.min"
+fwd_pkts_payload.avg"
+fwd_pkts_payload.std"
+bwd_pkts_payload.avg"
+fwd_iat.min"
+fwd_iat.avg"
+fwd_iat.std"
+bwd_iat.max"
+bwd_iat.avg"
+bwd_iat.std"
+payload_bytes_per_second"
+fwd_subflow_bytes"
+
+active.avg"
+
+active.std"
+idle.avg"
+idle.std"
+fwd_init_window_size"
+bwd_init_window_size"
+fwd_last_window_size"
+Log_Flow_Duration"
+packet_rate_ratio"
+estimated_total_packets2€ç„:›event_timestampZdata/RT_IOT2022.parquetŠ1feast.infra.offline_stores.file_source.FileSource¢data/RT_IOT2022.parquet’µäßÒ°•û¹"µäßÒ°•û¹@b
+flow_id’latest
+‘âßÒøÛ‹OµäßÒÈûñ¾ 2µäßÒ²Õ¿B$1d064311-8e5d-4144-94e9-cfc5d61fca2d
