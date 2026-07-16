@@ -5,15 +5,23 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Build Docker image
-        run: echo "Docker build would run here"
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to K8s
-        run: echo "Helm upgrade would run here"
+      - name: Build Docker image
+        run: |
+          docker build -t iot-api:${{ github.sha }} .
+          docker tag iot-api:${{ github.sha }} iot-api:latest
+
+      - name: Deploy to Kubernetes
+        run: |
+          echo "Installing Helm..."
+          curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          
+          echo "Deploying to K8s..."
+          helm upgrade --install iot-system ./helm/iot-system \
+            -n production \
+            --set fastapi.image=iot-api:${{ github.sha }}
