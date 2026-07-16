@@ -1,19 +1,15 @@
-# FastAPI
+# values.yaml
 fastapi:
   replicas: 3
-  image: iot-api:v1
+  image: iot-api:v3
   port: 8000
 
-# Feast
 feast:
-  replicas: 1
-  image: feast:latest
-  storage: 1Gi
+  storage: 2Gi
 
-# Prefect
 prefect:
   replicas: 1
 
-# MLflow
 mlflow:
   replicas: 1
+  storage: 10Gi

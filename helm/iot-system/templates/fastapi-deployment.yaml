@@ -24,3 +24,10 @@ spec:
             name: app-config
         - secretRef:
             name: app-secret
+        volumeMounts:
+        - name: feast-storage
+          mountPath: /app/feast_store/feature_repo/data
+      volumes:
+      - name: feast-storage
+        persistentVolumeClaim:
+          claimName: feast-pvc
