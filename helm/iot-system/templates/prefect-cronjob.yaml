@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: prefect-pipeline
+spec:
+  schedule: "0 3 * * *"  # Daily at 3 AM
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: prefect
+            image: iot-api:v3
+            command: ["python", "src/pipeline_flow.py"]
+          restartPolicy: OnFailure

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pandas
+numpy
+scikit-learn
+onnxruntime
+skl2onnx
+feast
+prefect
+mlflow
+pydantic
+starlette
+joblib

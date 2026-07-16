@@ -1,0 +1,4 @@
+apiVersion: v2
+name: iot-system
+description: IoT Attack Detection System
+version: 1.0.0

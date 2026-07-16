@@ -1,25 +1,30 @@
-from fastapi import FastAPI, Request
-from pydantic import BaseModel, Field
-from typing import Optional
-from config import TRITON_URL, VALID_API_KEYS
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
 import pandas as pd
-import tritonclient.http as httpclient
-from feast import FeatureStore
-from config import TRITON_URL, VALID_API_KEYS, FEAST_REPO_PATH
+from typing import Optional
+
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi import HTTPException
-from middleware import log_requests, auth_middleware, rate_limit_middleware
-from models import *
-from config import *
-from middleware import log_requests, auth_middleware, rate_limit_middleware
+from pydantic import BaseModel, Field
+from feast import FeatureStore
+
+from api_server.config import TRITON_URL, VALID_API_KEYS, FEAST_REPO_PATH, MODEL_NAME
+from api_server.middleware import log_requests, auth_middleware, rate_limit_middleware
+from api_server import *
+import onnxruntime as ort
+import joblib
+
+
 app = FastAPI(
     title="IoT Attack Detection API",
     description="Production AI System for Network Attack Detection",
     version="1.0.0"
 )
-triton_client = httpclient.InferenceServerClient(url=TRITON_URL)
+preprocessor = joblib.load("models/preprocessor.pkl")
+ort_session = ort.InferenceSession("models/random_forest/1/model.onnx")
 store = FeatureStore(repo_path=FEAST_REPO_PATH)
 
 # ============ CORS ============
@@ -164,13 +169,13 @@ async def predict(request: PredictRequest):
         features_dict = {k: v[0] if isinstance(v, list) else v for k, v in features.to_dict().items()}
         df = pd.DataFrame([features_dict])
         
-        # Send to Triton
-        triton_input = httpclient.InferInput("float_input", df.shape, "FP32")
-        triton_input.set_data_from_numpy(df.values.astype(np.float32))
-        response = triton_client.infer(model_name=MODEL_NAME, inputs=[triton_input])
+        # Preprocess using saved preprocessor
+        X_processed = preprocessor.transform(df)
         
-        prediction = response.as_numpy("output_label")[0]
-        proba = response.as_numpy("output_probability").max()
+        # Predict using ONNX Runtime
+        outputs = ort_session.run(None, {'float_input': X_processed.astype(np.float32)})
+        prediction = outputs[0][0]
+        proba = outputs[1].max()
         
         result = {
             "flow_id": request.flow_id,

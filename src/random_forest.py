@@ -20,6 +20,9 @@ import mlflow.sklearn
 import os
 from skl2onnx import convert_sklearn
 from skl2onnx.common.data_types import FloatTensorType
+from onnxconverter_common import FloatType
+import joblib
+
 
 def split_preprocess():
     # Load dataset locally from your workspace folder layout
@@ -112,20 +115,43 @@ def split_preprocess():
 
     pipeline = search.best_estimator_
     
-    # Fix categorical types
+    # Fix categorical types BEFORE conversion
     for col in x_train.select_dtypes(include=['object']).columns:
         x_train[col] = x_train[col].astype(str)
+        x_test[col] = x_test[col].astype(str)
     
-    initial_type = [(col, FloatTensorType([None, 1])) for col in x_train.columns]
-    onnx_model = convert_sklearn(pipeline, initial_types=initial_type, target_opset=14)
+    x_train.columns = x_train.columns.astype(str)
+    x_test.columns = x_test.columns.astype(str)
+
+    # Step 1: Save preprocessor separately
+    preprocessor = pipeline.named_steps['pre']
+    joblib.dump(preprocessor, "models/preprocessor.pkl")
+    print("✅ Preprocessor saved")
+    
+    # Step 2: Get only the RF model
+    rf_model = pipeline.named_steps['model']
+    
+    # Step 3: Transform data to know output shape
+    X_processed = preprocessor.transform(x_train)
+    num_features = X_processed.shape[1]
+    
+    # Step 4: Convert only RF model to ONNX
+    initial_type = [('float_input', FloatTensorType([None, num_features]))]
+    
+    options = {
+        id(rf_model): {
+            'zipmap': False,
+        }
+    }
+    onnx_model = convert_sklearn(rf_model, initial_types=initial_type, 
+                                target_opset=14, options=options)
     
     os.makedirs("models/random_forest/1", exist_ok=True)
     with open("models/random_forest/1/model.onnx", "wb") as f:
         f.write(onnx_model.SerializeToString())
-    
-    print("✅ Random Forest saved to models/random_forest/1/model.onnx")
-
+    print(f"✅ ONNX model saved with {num_features} features")
     return f1_macro
+
 
 if __name__ == "__main__":
     # Ensure local path references remain intact during execution loop calls

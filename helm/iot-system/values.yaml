@@ -1,0 +1,19 @@
+# FastAPI
+fastapi:
+  replicas: 3
+  image: iot-api:v1
+  port: 8000
+
+# Feast
+feast:
+  replicas: 1
+  image: feast:latest
+  storage: 1Gi
+
+# Prefect
+prefect:
+  replicas: 1
+
+# MLflow
+mlflow:
+  replicas: 1

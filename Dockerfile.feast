@@ -1,0 +1,9 @@
+FROM python:3.12.9-slim
+
+WORKDIR /app
+
+RUN pip install feast pandas numpy
+
+COPY feast_store/ /app/feast_store/
+
+CMD ["feast", "serve", "-h", "0.0.0.0", "-p", "6565"]
