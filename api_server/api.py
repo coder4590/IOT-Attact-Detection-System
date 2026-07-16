@@ -4,6 +4,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
 import pandas as pd
 from typing import Optional
+from datetime import datetime
+import json
 
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -124,10 +126,12 @@ prediction_history = []
 
 # ============ PREDICT ENDPOINT ============
 
+prediction_history = []
+drift_log = []
+
 @app.post("/predict", response_model=PredictResponse)
 async def predict(request: PredictRequest):
     try:
-        # Pull features from Feast Online Store
         features = store.get_online_features(
             entity_rows=[{"flow_id": request.flow_id}],
             features=[
@@ -165,14 +169,9 @@ async def predict(request: PredictRequest):
             ]
         )
         
-        # Convert to DataFrame
         features_dict = {k: v[0] if isinstance(v, list) else v for k, v in features.to_dict().items()}
         df = pd.DataFrame([features_dict])
-        
-        # Preprocess using saved preprocessor
         X_processed = preprocessor.transform(df)
-        
-        # Predict using ONNX Runtime
         outputs = ort_session.run(None, {'float_input': X_processed.astype(np.float32)})
         prediction = outputs[0][0]
         proba = outputs[1].max()
@@ -184,14 +183,29 @@ async def predict(request: PredictRequest):
             "model_version": "1.0.0"
         }
         
-        prediction_history.append({**result, "timestamp": "2026-07-16"})
+        prediction_history.append({**result, "timestamp": datetime.now().isoformat()})
+        
+        # Drift detection
+        drift_log.append({
+            "timestamp": datetime.now().isoformat(),
+            "flow_id": request.flow_id,
+            "prediction": str(prediction),
+            "confidence": float(proba)
+        })
+        
+        if len(drift_log) >= 100:
+            recent = drift_log[-100:]
+            low_confidence = [r for r in recent if r["confidence"] < 0.85]
+            if len(low_confidence) > 20:
+                print("⚠️ DRIFT DETECTED! Triggering retraining...")
+                import subprocess
+                subprocess.Popen(["python", "src/pipeline_flow.py"])
+        
         return result
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
 
-
-# ============ HISTORY ENDPOINTS ============
 
 @app.get("/predictions", response_model=PredictionListResponse)
 async def get_predictions(limit: int = 10):
