@@ -6,6 +6,8 @@ import pandas as pd
 from typing import Optional
 from datetime import datetime
 import json
+import subprocess
+from datetime import datetime, timedelta
 
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -51,7 +53,71 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 # ============ INPUT MODELS ============
+class ModelRefiner:
+    def __init__(self):
+        self.drift_log = []
+        self.last_retrain = None
+        self.retrain_cooldown = timedelta(hours=1)  # Don't retrain more than once per hour
+    
+    def log_prediction(self, flow_id, prediction, confidence):
+        self.drift_log.append({
+            "timestamp": datetime.now().isoformat(),
+            "flow_id": flow_id,
+            "prediction": prediction,
+            "confidence": confidence
+        })
+        
+        # Keep only last 1000 predictions
+        if len(self.drift_log) > 1000:
+            self.drift_log = self.drift_log[-1000:]
+    
+    def check_and_retrain(self):
+        if len(self.drift_log) < 50:
+            return "Not enough data"
+        
+        recent = self.drift_log[-100:]
+        
+        # Check 1: Low confidence rate
+        low_conf = [r for r in recent if r["confidence"] < 0.85]
+        low_conf_rate = len(low_conf) / len(recent)
+        
+        # Check 2: Prediction distribution change
+        predictions = [r["prediction"] for r in recent]
+        unique_preds = len(set(predictions))
+        
+        # Check 3: Average confidence drop
+        avg_conf = sum(r["confidence"] for r in recent) / len(recent)
+        
+        should_retrain = False
+        reasons = []
+        
+        if low_conf_rate > 0.20:
+            should_retrain = True
+            reasons.append(f"Low confidence rate: {low_conf_rate:.1%}")
+        
+        if avg_conf < 0.90:
+            should_retrain = True
+            reasons.append(f"Average confidence dropped to {avg_conf:.2f}")
+        
+        if should_retrain and self._can_retrain():
+            self._trigger_retraining(reasons)
+            return f"Retraining triggered: {', '.join(reasons)}"
+        
+        return f"No retraining needed. Avg confidence: {avg_conf:.2f}"
+    
+    def _can_retrain(self):
+        if self.last_retrain is None:
+            return True
+        return datetime.now() - self.last_retrain > self.retrain_cooldown
+    
+    def _trigger_retraining(self, reasons):
+        print(f"⚠️ DRIFT DETECTED: {reasons}")
+        subprocess.Popen(["python", "src/pipeline_flow.py"])
+        self.last_retrain = datetime.now()
+        print("🔄 Retraining pipeline started")
 
+# Initialize
+refiner = ModelRefiner()
 class PredictRequest(BaseModel):
     flow_id: str = Field(
         ..., 
@@ -185,21 +251,12 @@ async def predict(request: PredictRequest):
         
         prediction_history.append({**result, "timestamp": datetime.now().isoformat()})
         
-        # Drift detection
-        drift_log.append({
-            "timestamp": datetime.now().isoformat(),
-            "flow_id": request.flow_id,
-            "prediction": str(prediction),
-            "confidence": float(proba)
-        })
+               # Model Refining
+        refiner.log_prediction(request.flow_id, str(prediction), float(proba))
         
-        if len(drift_log) >= 100:
-            recent = drift_log[-100:]
-            low_confidence = [r for r in recent if r["confidence"] < 0.85]
-            if len(low_confidence) > 20:
-                print("⚠️ DRIFT DETECTED! Triggering retraining...")
-                import subprocess
-                subprocess.Popen(["python", "src/pipeline_flow.py"])
+        if len(refiner.drift_log) % 50 == 0:
+            status = refiner.check_and_retrain()
+            print(f"📊 Drift Check: {status}")
         
         return result
         
